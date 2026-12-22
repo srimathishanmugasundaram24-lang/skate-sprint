@@ -541,24 +541,33 @@
       }
     }
 
-    // Check Obstacles
+    // Accurate AABB Collision Detection with Obstacles (consistent during jump & landing)
+    const playerLeft = r.x - 18;
+    const playerRight = r.x + 18;
+    const playerBottom = r.y;
+    const playerTop = r.y - 46;
+
     for (const obs of obstacles) {
-      const obsTop = (obs.y || GROUND_Y) - obs.height;
+      if (obs.hit) continue;
+      const obsLeft = obs.x + 4;
+      const obsRight = obs.x + obs.width - 4;
       const obsBottom = obs.y || GROUND_Y;
+      const obsTop = obsBottom - obs.height + 4;
+
       if (
-        !obs.hit &&
-        Math.abs(r.x - (obs.x + obs.width / 2)) < obs.width * 0.65 &&
-        r.y > obsTop + 8 &&
-        r.y - 45 < obsBottom
+        playerRight > obsLeft &&
+        playerLeft < obsRight &&
+        playerBottom > obsTop &&
+        playerTop < obsBottom
       ) {
-        obs.hit = true;
+        obs.hit = true; // Prevent multiple collision events from one accident
         if (r.isPlayer) {
           triggerPlayerFall('You hit an obstacle! Time your ollie to jump over it.');
           return;
         } else {
           r.stumbleTimer = 0.8;
           r.vx *= 0.45;
-          spawnParticles(obs.x, groundLevel - 15, '#ff6b6b', 10, 170);
+          spawnParticles(obs.x, obsBottom - 15, '#ff6b6b', 10, 170);
         }
       }
     }
