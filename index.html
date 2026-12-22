@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Skate Sprint — 2D Skateboard Racing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hud-badge position-badge">
+          <span class="label">POS</span>
+          <span id="hud-position" class="value">1st</span>
+          <span class="sub">/ 4</span>
+        </div>
+        <div class="hud-badge">
+          <span class="label">TIME</span>
+          <span id="hud-time" class="value">00:00.0</span>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+          <div id="progress-racer-markers"></div>
+          <span class="finish-flag">🏁</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-badge">
+          <span class="label">COINS</span>
+          <span id="hud-coins" class="value">0</span>
+        </div>
+        <div class="hud-badge">
+          <span class="label">SPEED</span>
+          <span id="hud-speed" class="value">0</span>
+          <span class="sub">km/h</span>
+        </div>
+        <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas" width="1100" height="600"></canvas>
+
+    <!-- Start / Title Overlay -->
+    <div id="start-screen" class="overlay">
+      <div class="card">
+        <div class="logo-badge">🛹 SKATEPARK CHAMPIONSHIP</div>
+        <h1 class="game-title">SKATE SPRINT</h1>
+        <p class="subtitle">Carve, ollie, and flip past rivals to claim 1st place!</p>
+
+        <div class="customization">
+          <span class="custom-label">Choose Your Skater:</span>
+          <div id="skater-colors" class="color-options">
+            <button class="color-btn active" data-color="#ff4757" data-deck="#ffa502" style="background:#ff4757" title="Blaze Red"></button>
+            <button class="color-btn" data-color="#1e90ff" data-deck="#2ed573" style="background:#1e90ff" title="Sky Blue"></button>
+            <button class="color-btn" data-color="#2ed573" data-deck="#ff6b81" style="background:#2ed573" title="Neon Mint"></button>
+            <button class="color-btn" data-color="#a55eea" data-deck="#fed330" style="background:#a55eea" title="Grape Pop"></button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item"><kbd>→</kbd> / <kbd>D</kbd> <span>Push &amp; Speed Up</span></div>
+          <div class="control-item"><kbd>←</kbd> / <kbd>A</kbd> <span>Brake</span></div>
+          <div class="control-item"><kbd>↑</kbd> / <kbd>Space</kbd> <span>Ollie (Jump)</span></div>
+          <div class="control-item"><kbd>Space</kbd> in air <span>Kickflip Boost!</span></div>
+          <div class="control-item"><kbd>↓</kbd> / <kbd>S</kbd> <span>Tuck (Aero Speed)</span></div>
+        </div>
+
+        <button id="start-btn" class="primary-btn">START RACE! 🏁</button>
+      </div>
+    </div>
+
+    <!-- Finish / Results Overlay -->
+    <div id="finish-screen" class="overlay hidden">
+      <div class="card">
+        <div id="finish-medal" class="medal">🏆</div>
+        <h2 id="finish-title" class="finish-title">1ST PLACE!</h2>
+        <p id="finish-subtitle" class="subtitle">You owned the skatepark!</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Race Time</span>
+            <span id="stat-time" class="stat-value">00:00.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Coins</span>
+            <span id="stat-coins" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Tricks Landed</span>
+            <span id="stat-tricks" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Top Speed</span>
+            <span id="stat-top-speed" class="stat-value">0 km/h</span>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="primary-btn">RACE AGAIN 🔄</button>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="btn-brake" class="touch-btn">◀</button>
+        <button id="btn-push" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="btn-tuck" class="touch-btn">▼</button>
+        <button id="btn-jump" class="touch-btn jump-btn">OLLIE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
