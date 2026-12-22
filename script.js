@@ -495,10 +495,13 @@
       }
     }
 
-    // Horizontal movement: continuous rolling + smooth acceleration
-    const minCruiseSpeed = r.isPlayer ? 280 : 320;
+    // Horizontal movement: continuous rolling + smooth acceleration + gradual race progression
+    const progress = Math.min(1, r.x / RACE_DISTANCE);
+    const progressSpeedBonus = progress * 55;
+    const minCruiseSpeed = (r.isPlayer ? 280 : 320) + progress * 35;
     const maxSpd =
       r.baseMaxSpeed +
+      progressSpeedBonus +
       (r.boostTimer > 0 ? 240 : 0) +
       (r.crouching ? 45 : 0) -
       (r.stumbleTimer > 0 ? 220 : 0);
