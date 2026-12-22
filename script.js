@@ -22,6 +22,8 @@
   const fallMessage = document.getElementById('fall-message');
   const fallRestartBtn = document.getElementById('fall-restart-btn');
   const startBtn = document.getElementById('start-btn');
+  const startL2Btn = document.getElementById('start-l2-btn');
+  const nextLevelBtn = document.getElementById('next-level-btn');
   const restartBtn = document.getElementById('restart-btn');
   const colorBtns = document.querySelectorAll('.color-btn');
   const homeMuteBtn = document.getElementById('home-mute-btn');
@@ -44,7 +46,8 @@
   const HEIGHT = canvas.height;
   const GROUND_Y = 468;
   const GRAVITY = 1950;
-  const RACE_DISTANCE = 9000; // Beginner-friendly Level 1 distance
+  let currentLevel = 1;
+  let RACE_DISTANCE = 9000; // 9000 for Level 1, 13000 for Level 2
 
   // Game State
   let gameState = 'menu'; // 'menu' | 'countdown' | 'racing' | 'finished'
@@ -179,8 +182,11 @@
     coins = [];
     powerUps = [];
 
-    // Generate ramps, boost pads, simple obstacles, power-ups, and coin arcs for Level 1
-    for (let x = 900; x < RACE_DISTANCE - 500; x += 520 + Math.random() * 240) {
+    const spacing = currentLevel === 1 ? 520 + Math.random() * 240 : 360 + Math.random() * 220;
+    const startX = currentLevel === 1 ? 900 : 750;
+
+    // Generate ramps, boost pads, obstacles, power-ups, and coin arcs
+    for (let x = startX; x < RACE_DISTANCE - 500; x += spacing) {
       // Occasional power-up spawn
       if (Math.random() < 0.25) {
         const pTypes = ['boost', 'shield', 'magnet'];
@@ -208,8 +214,11 @@
         coins.push({ x: x + 40, y: GROUND_Y - 36, collected: false, bob: 0 });
         coins.push({ x: x + 90, y: GROUND_Y - 36, collected: false, bob: 1 });
       } else {
-        // Simple beginner obstacles (traffic cones & wooden boxes)
-        const types = ['cone', 'crate'];
+        // Level 1: simple obstacles; Level 2: static + moving obstacles
+        const types =
+          currentLevel === 1
+            ? ['cone', 'crate']
+            : ['cone', 'crate', 'barrier', 'roller', 'bouncer'];
         const type = types[Math.floor(Math.random() * types.length)];
         const dims = {
           cone: { width: 34, height: 42 },
@@ -235,7 +244,9 @@
     }
   }
 
-  function resetGame() {
+  function resetGame(level = currentLevel) {
+    currentLevel = level;
+    RACE_DISTANCE = currentLevel === 1 ? 9000 : 13000;
     raceTime = 0;
     countdownTimer = 3.0;
     cameraX = 0;
@@ -248,15 +259,22 @@
       color: selectedColor,
       deckColor: selectedDeck,
       laneOffset: 8,
-      baseMaxSpeed: 640,
-      accel: 520,
+      baseMaxSpeed: currentLevel === 1 ? 640 : 695,
+      accel: currentLevel === 1 ? 520 : 560,
     });
 
-    const aiConfigs = [
-      { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 545, accel: 430 },
-      { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 565, accel: 450 },
-      { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 530, accel: 420 },
-    ];
+    const aiConfigs =
+      currentLevel === 1
+        ? [
+            { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 545, accel: 430 },
+            { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 565, accel: 450 },
+            { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 530, accel: 420 },
+          ]
+        : [
+            { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 635, accel: 500 },
+            { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 655, accel: 520 },
+            { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 620, accel: 490 },
+          ];
 
     racers = [player, ...aiConfigs.map((cfg) => createRacer({ ...cfg, isPlayer: false }))];
 
@@ -736,6 +754,13 @@
     statTopSpeed.textContent = `${player.topSpeed} km/h`;
 
     if (rank === 1) sfx.win();
+    if (nextLevelBtn) {
+      if (currentLevel === 1) {
+        nextLevelBtn.classList.remove('hidden');
+      } else {
+        nextLevelBtn.classList.add('hidden');
+      }
+    }
     finishScreen.classList.remove('hidden');
   }
 
@@ -794,9 +819,15 @@
 
   function drawSkyAndClouds() {
     const grad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    grad.addColorStop(0, '#48dbfb');
-    grad.addColorStop(0.65, '#c7ecee');
-    grad.addColorStop(1, '#dff9fb');
+    if (currentLevel === 2) {
+      grad.addColorStop(0, '#ff6b81');
+      grad.addColorStop(0.55, '#ffa502');
+      grad.addColorStop(1, '#ffeaa7');
+    } else {
+      grad.addColorStop(0, '#48dbfb');
+      grad.addColorStop(0.65, '#c7ecee');
+      grad.addColorStop(1, '#dff9fb');
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -1548,8 +1579,22 @@
 
   startBtn.addEventListener('click', () => {
     ensureAudio();
-    resetGame();
+    resetGame(1);
   });
+
+  if (startL2Btn) {
+    startL2Btn.addEventListener('click', () => {
+      ensureAudio();
+      resetGame(2);
+    });
+  }
+
+  if (nextLevelBtn) {
+    nextLevelBtn.addEventListener('click', () => {
+      ensureAudio();
+      resetGame(2);
+    });
+  }
 
   restartBtn.addEventListener('click', () => {
     ensureAudio();
