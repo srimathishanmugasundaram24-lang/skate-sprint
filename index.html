@@ -51,6 +51,7 @@
           <span class="label">🪙 COINS</span>
           <span id="hud-coins" class="value">0</span>
         </div>
+        <button id="pause-btn" class="icon-btn" title="Pause Game" aria-label="Pause Game">⏸️</button>
         <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
@@ -129,13 +130,48 @@
       </div>
     </div>
 
-    <!-- Fall / Wipeout Overlay -->
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="card">
+        <div class="medal">⏸️</div>
+        <h2 class="finish-title" style="color:#1e90ff;">GAME PAUSED</h2>
+        <p class="subtitle">Take a breather or jump back into the race!</p>
+        <div class="home-actions" style="margin-top:20px;">
+          <button id="resume-btn" class="primary-btn">▶ RESUME</button>
+          <button id="pause-restart-btn" class="secondary-btn">🔄 RESTART</button>
+          <button id="pause-home-btn" class="secondary-btn">🏠 HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fall / Game Over Overlay -->
     <div id="fall-screen" class="overlay hidden">
       <div class="card">
         <div class="medal">💥</div>
-        <h2 class="finish-title" style="color:#ff4757;">WIPEOUT!</h2>
+        <h2 class="finish-title" style="color:#ff4757;">GAME OVER!</h2>
         <p id="fall-message" class="subtitle">You lost your balance! Catch your breath and try again.</p>
-        <button id="fall-restart-btn" class="primary-btn" style="margin-top:18px;">RESTART RACE 🔄</button>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Distance</span>
+            <span id="fall-distance" class="stat-value">0 m</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Coins</span>
+            <span id="fall-coins" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Your Score</span>
+            <span id="fall-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Highest Score</span>
+            <span id="fall-high-score" class="stat-value">0</span>
+          </div>
+        </div>
+        <div class="home-actions">
+          <button id="fall-restart-btn" class="primary-btn">🔄 PLAY AGAIN</button>
+          <button id="fall-home-btn" class="secondary-btn">🏠 HOME</button>
+        </div>
       </div>
     </div>
 

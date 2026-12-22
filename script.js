@@ -16,12 +16,22 @@
   const balanceNeedle = document.getElementById('balance-needle');
   const powerupHud = document.getElementById('powerup-hud');
   const muteBtn = document.getElementById('mute-btn');
+  const pauseBtn = document.getElementById('pause-btn');
 
   const startScreen = document.getElementById('start-screen');
+  const pauseScreen = document.getElementById('pause-screen');
+  const resumeBtn = document.getElementById('resume-btn');
+  const pauseRestartBtn = document.getElementById('pause-restart-btn');
+  const pauseHomeBtn = document.getElementById('pause-home-btn');
   const finishScreen = document.getElementById('finish-screen');
   const fallScreen = document.getElementById('fall-screen');
   const fallMessage = document.getElementById('fall-message');
+  const fallDistance = document.getElementById('fall-distance');
+  const fallCoins = document.getElementById('fall-coins');
+  const fallScore = document.getElementById('fall-score');
+  const fallHighScore = document.getElementById('fall-high-score');
   const fallRestartBtn = document.getElementById('fall-restart-btn');
+  const fallHomeBtn = document.getElementById('fall-home-btn');
   const startBtn = document.getElementById('start-btn');
   const startL2Btn = document.getElementById('start-l2-btn');
   const startL3Btn = document.getElementById('start-l3-btn');
@@ -304,6 +314,7 @@
     startScreen.classList.add('hidden');
     finishScreen.classList.add('hidden');
     if (fallScreen) fallScreen.classList.add('hidden');
+    if (pauseScreen) pauseScreen.classList.add('hidden');
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
       touchControls.classList.remove('hidden');
     }
@@ -764,8 +775,39 @@
     player.vx = 0;
     sfx.hit();
     spawnParticles(player.x, player.y - 10, '#ff4757', 14, 190);
+
+    const distMeters = Math.max(0, Math.floor((player.x - 120) / 10));
+    const currentScore = distMeters + player.bonusScore;
+    const prevHigh = Number(localStorage.getItem('skateSprintHighScore') || '0');
+    const bestScore = Math.max(prevHigh, currentScore);
+    localStorage.setItem('skateSprintHighScore', String(bestScore));
+
     if (fallMessage) fallMessage.textContent = message;
+    if (fallDistance) fallDistance.textContent = `${distMeters} m`;
+    if (fallCoins) fallCoins.textContent = player.coins;
+    if (fallScore) fallScore.textContent = currentScore;
+    if (fallHighScore) fallHighScore.textContent = bestScore;
     if (fallScreen) fallScreen.classList.remove('hidden');
+  }
+
+  function goHome() {
+    gameState = 'menu';
+    hudEl.classList.add('hidden');
+    touchControls.classList.add('hidden');
+    if (pauseScreen) pauseScreen.classList.add('hidden');
+    if (fallScreen) fallScreen.classList.add('hidden');
+    if (finishScreen) finishScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+  }
+
+  function togglePause() {
+    if (gameState === 'racing') {
+      gameState = 'paused';
+      if (pauseScreen) pauseScreen.classList.remove('hidden');
+    } else if (gameState === 'paused') {
+      gameState = 'racing';
+      if (pauseScreen) pauseScreen.classList.add('hidden');
+    }
   }
 
   function finishRace() {
@@ -1669,6 +1711,17 @@
       resetGame();
     });
   }
+
+  if (fallHomeBtn) fallHomeBtn.addEventListener('click', goHome);
+  if (pauseBtn) pauseBtn.addEventListener('click', togglePause);
+  if (resumeBtn) resumeBtn.addEventListener('click', togglePause);
+  if (pauseRestartBtn) {
+    pauseRestartBtn.addEventListener('click', () => {
+      ensureAudio();
+      resetGame();
+    });
+  }
+  if (pauseHomeBtn) pauseHomeBtn.addEventListener('click', goHome);
 
   // Initialize background preview on menu
   initClouds();
