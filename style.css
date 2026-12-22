@@ -134,6 +134,54 @@ canvas#gameCanvas {
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
 }
 
+.balance-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.balance-label {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+.balance-track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  background: linear-gradient(90deg, #ff4757 0%, #ffa502 25%, #2ed573 50%, #ffa502 75%, #ff4757 100%);
+  border: 2.5px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.balance-sweetspot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+}
+
+.balance-needle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 16px;
+  background: #ffffff;
+  border: 2.5px solid #1e293b;
+  border-radius: 4px;
+  transform: translate(-50%, -50%);
+  transition: left 0.05s linear;
+}
+
 .icon-btn {
   pointer-events: auto;
   background: rgba(20, 24, 42, 0.82);

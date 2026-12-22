@@ -12,6 +12,7 @@
   const hudSpeed = document.getElementById('hud-speed');
   const progressFill = document.getElementById('progress-fill');
   const progressMarkers = document.getElementById('progress-racer-markers');
+  const balanceNeedle = document.getElementById('balance-needle');
   const muteBtn = document.getElementById('mute-btn');
 
   const startScreen = document.getElementById('start-screen');
@@ -152,6 +153,8 @@
       topSpeed: 0,
       boostTimer: 0,
       stumbleTimer: 0,
+      balance: 0,
+      balanceDriftDir: 1,
       wheelAngle: 0,
       finished: false,
       finishTime: 0,
@@ -369,6 +372,36 @@
 
     r.crouching = crouch;
 
+    // Balance & Stability System (Player)
+    if (r.isPlayer && r.stumbleTimer <= 0) {
+      const speedFactor = 0.6 + (r.vx / r.baseMaxSpeed) * 0.7;
+      // Subtle natural wobble that shifts direction periodically
+      if (Math.random() < 0.015) {
+        r.balanceDriftDir *= -1;
+      }
+      const drift = (Math.sin(raceTime * 2.4) * 24 + r.balanceDriftDir * 16) * speedFactor;
+      r.balance += drift * dt;
+
+      // Player corrects balance with Left / Right controls
+      if (keys.left) r.balance -= 115 * dt;
+      if (keys.right) r.balance += 115 * dt;
+
+      // Gentle centering assist when not actively drifting hard
+      if (!keys.left && !keys.right) {
+        r.balance *= Math.max(0, 1 - 0.55 * dt);
+      }
+
+      // Wipeout if balance hits extreme edge
+      if (Math.abs(r.balance) >= 100) {
+        r.balance = 0;
+        r.stumbleTimer = 0.9;
+        r.vx *= 0.5;
+        sfx.hit();
+        spawnParticles(r.x, groundLevel - 10, '#ff4757', 10, 160);
+        spawnFloatingText(r.x, r.y - 75, 'LOST BALANCE!', '#ff4757');
+      }
+    }
+
     // Horizontal movement: continuous rolling + smooth acceleration
     const minCruiseSpeed = r.isPlayer ? 280 : 320;
     const maxSpd =
@@ -528,6 +561,11 @@
 
     const pct = Math.min(100, (player.x / RACE_DISTANCE) * 100);
     progressFill.style.width = `${pct}%`;
+
+    if (balanceNeedle) {
+      const balPct = 50 + (player.balance / 100) * 48;
+      balanceNeedle.style.left = `${Math.max(2, Math.min(98, balPct))}%`;
+    }
 
     racers.forEach((r) => {
       if (r._markerEl) {
@@ -882,10 +920,11 @@
     ctx.ellipse(0, groundY - sy + 5, 30 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Smooth skating bob & forward lean when moving
+    // Smooth skating bob & forward lean when moving (plus balance tilt)
     const speedRatio = Math.min(1, r.vx / r.baseMaxSpeed);
     const bob = r.onGround ? Math.sin(r.wheelAngle * 0.9) * 1.8 * speedRatio : 0;
-    const lean = r.crouching ? 0.16 : speedRatio * 0.08;
+    const balanceTilt = r.isPlayer ? (r.balance / 100) * 0.14 : 0;
+    const lean = (r.crouching ? 0.16 : speedRatio * 0.08) + balanceTilt;
 
     // Rotate for kickflip trick
     if (r.doingTrick) {
