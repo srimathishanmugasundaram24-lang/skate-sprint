@@ -191,19 +191,25 @@
         coins.push({ x: x + 40, y: GROUND_Y - 36, collected: false, bob: 0 });
         coins.push({ x: x + 90, y: GROUND_Y - 36, collected: false, bob: 1 });
       } else {
-        // Obstacle (cone, wooden crate, or road barrier)
-        const types = ['cone', 'crate', 'barrier'];
+        // Obstacle (static or moving)
+        const types = ['cone', 'crate', 'barrier', 'roller', 'bouncer'];
         const type = types[Math.floor(Math.random() * types.length)];
         const dims = {
           cone: { width: 34, height: 42 },
           crate: { width: 46, height: 44 },
           barrier: { width: 58, height: 46 },
+          roller: { width: 38, height: 38 },
+          bouncer: { width: 36, height: 36 },
         }[type];
         obstacles.push({
           x,
+          baseX: x,
+          y: GROUND_Y,
           type,
           width: dims.width,
           height: dims.height,
+          speed: type === 'roller' ? -95 : 2.2 + Math.random() * 0.8,
+          phase: Math.random() * Math.PI * 2,
           hit: false,
         });
         // Coin above obstacle to reward jumping
@@ -335,6 +341,16 @@
     if (gameState !== 'racing') return;
 
     raceTime += dt;
+
+    // Update moving obstacles smoothly & predictably
+    obstacles.forEach((obs) => {
+      if (obs.type === 'roller') {
+        obs.x += obs.speed * dt;
+      } else if (obs.type === 'bouncer') {
+        obs.x = obs.baseX + Math.sin(raceTime * obs.speed + obs.phase) * 75;
+        obs.y = GROUND_Y - Math.abs(Math.sin(raceTime * (obs.speed * 1.4) + obs.phase)) * 68;
+      }
+    });
 
     racers.forEach((r) => updateRacer(r, dt));
 
@@ -527,7 +543,14 @@
 
     // Check Obstacles
     for (const obs of obstacles) {
-      if (!obs.hit && Math.abs(r.x - obs.x) < obs.width * 0.7 && r.y > groundLevel - obs.height + 8) {
+      const obsTop = (obs.y || GROUND_Y) - obs.height;
+      const obsBottom = obs.y || GROUND_Y;
+      if (
+        !obs.hit &&
+        Math.abs(r.x - (obs.x + obs.width / 2)) < obs.width * 0.65 &&
+        r.y > obsTop + 8 &&
+        r.y - 45 < obsBottom
+      ) {
         obs.hit = true;
         if (r.isPlayer) {
           triggerPlayerFall('You hit an obstacle! Time your ollie to jump over it.');
@@ -972,6 +995,47 @@
       ctx.fillRect(sx + 8, GROUND_Y - obs.height + 3, 10, 18);
       ctx.fillRect(sx + 26, GROUND_Y - obs.height + 3, 10, 18);
       ctx.fillRect(sx + 44, GROUND_Y - obs.height + 3, 8, 18);
+    } else if (obs.type === 'roller') {
+      // Rolling Tire / Barrel
+      const r = obs.width / 2;
+      ctx.save();
+      ctx.translate(sx + r, GROUND_Y - r);
+      ctx.rotate(raceTime * -5);
+      ctx.fillStyle = '#2f3542';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ff9f1a';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (obs.type === 'bouncer') {
+      // Bouncing Beach Ball
+      const oy = obs.y || GROUND_Y;
+      const r = obs.width / 2;
+      ctx.save();
+      ctx.translate(sx + r, oy - r);
+      ctx.rotate(raceTime * 3);
+      ctx.fillStyle = '#ff6b81';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd32a';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, 0, Math.PI * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
