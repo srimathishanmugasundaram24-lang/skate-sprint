@@ -155,6 +155,7 @@
       stumbleTimer: 0,
       balance: 0,
       balanceDriftDir: 1,
+      animTilt: 0,
       wheelAngle: 0,
       finished: false,
       finishTime: 0,
@@ -527,6 +528,18 @@
         }
       }
     }
+
+    // Smooth animation tilt transition between skating, jumping, and falling
+    let targetTilt = 0;
+    if (!r.onGround) {
+      targetTilt = Math.max(-0.28, Math.min(0.24, r.vy * 0.00035));
+    } else if (r.isPlayer) {
+      const moveLean = (keys.right ? 0.08 : 0) + (keys.left ? -0.1 : 0);
+      targetTilt = (r.crouching ? 0.14 : 0.04) + moveLean + (r.balance / 100) * 0.14;
+    } else {
+      targetTilt = r.crouching ? 0.14 : 0.06;
+    }
+    r.animTilt += (targetTilt - r.animTilt) * Math.min(1, 12 * dt);
 
     // Check Finish Line
     if (!r.finished && r.x >= RACE_DISTANCE) {
@@ -920,19 +933,21 @@
     ctx.ellipse(0, groundY - sy + 5, 30 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Smooth skating bob & forward lean when moving (plus balance tilt)
+    // Smooth skating bob, losing-balance wobble, and smooth state tilt
     const speedRatio = Math.min(1, r.vx / r.baseMaxSpeed);
-    const bob = r.onGround ? Math.sin(r.wheelAngle * 0.9) * 1.8 * speedRatio : 0;
-    const balanceTilt = r.isPlayer ? (r.balance / 100) * 0.14 : 0;
-    const lean = (r.crouching ? 0.16 : speedRatio * 0.08) + balanceTilt;
+    const losingBalance = r.stumbleTimer > 0 || (r.isPlayer && Math.abs(r.balance) > 55);
+    const wobble = losingBalance ? Math.sin(raceTime * 28) * 0.12 : 0;
+    const bob = r.onGround
+      ? Math.sin(r.wheelAngle * 0.9) * (losingBalance ? 3.2 : 1.8) * speedRatio
+      : 0;
 
-    // Rotate for kickflip trick
+    // Rotate for kickflip trick or smooth skating/jumping/falling tilt
     if (r.doingTrick) {
       ctx.translate(0, -24);
       ctx.rotate(r.trickAngle);
       ctx.translate(0, 24);
     } else {
-      ctx.rotate(lean);
+      ctx.rotate(r.animTilt + wobble);
     }
 
     // --- Skateboard ---
@@ -1029,12 +1044,20 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(-10, -41 + bodyY, 20, 4);
 
-    // Back & Front Arms
+    // Back & Front Arms (flail when losing balance, steady when skating)
     ctx.strokeStyle = r.color;
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(8, -46 + bodyY);
-    ctx.lineTo(17, -38 + bodyY);
+    if (losingBalance) {
+      const flail = Math.sin(raceTime * 24) * 7;
+      ctx.moveTo(-8, -46 + bodyY);
+      ctx.lineTo(-19, -52 + bodyY + flail);
+      ctx.moveTo(8, -46 + bodyY);
+      ctx.lineTo(19, -50 + bodyY - flail);
+    } else {
+      ctx.moveTo(8, -46 + bodyY);
+      ctx.lineTo(17, -38 + bodyY);
+    }
     ctx.stroke();
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2;
