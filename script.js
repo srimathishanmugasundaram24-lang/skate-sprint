@@ -44,7 +44,7 @@
   const HEIGHT = canvas.height;
   const GROUND_Y = 468;
   const GRAVITY = 1950;
-  const RACE_DISTANCE = 14000; // pixels
+  const RACE_DISTANCE = 9000; // Beginner-friendly Level 1 distance
 
   // Game State
   let gameState = 'menu'; // 'menu' | 'countdown' | 'racing' | 'finished'
@@ -179,14 +179,14 @@
     coins = [];
     powerUps = [];
 
-    // Generate ramps, boost pads, obstacles, power-ups, and coin arcs along the race
-    for (let x = 750; x < RACE_DISTANCE - 500; x += 380 + Math.random() * 260) {
+    // Generate ramps, boost pads, simple obstacles, power-ups, and coin arcs for Level 1
+    for (let x = 900; x < RACE_DISTANCE - 500; x += 520 + Math.random() * 240) {
       // Occasional power-up spawn
-      if (Math.random() < 0.24) {
+      if (Math.random() < 0.25) {
         const pTypes = ['boost', 'shield', 'magnet'];
         const pType = pTypes[Math.floor(Math.random() * pTypes.length)];
         powerUps.push({
-          x: x - 140,
+          x: x - 160,
           y: GROUND_Y - 52,
           type: pType,
           collected: false,
@@ -194,22 +194,22 @@
         });
       }
       const roll = Math.random();
-      if (roll < 0.34) {
+      if (roll < 0.36) {
         // Ramp + Coin Arc
-        ramps.push({ x, width: 115, height: 52 });
+        ramps.push({ x, width: 120, height: 50 });
         for (let i = 0; i < 5; i++) {
-          const cx = x + 130 + i * 48;
+          const cx = x + 135 + i * 48;
           const cy = GROUND_Y - 85 - Math.sin((i / 4) * Math.PI) * 90;
           coins.push({ x: cx, y: cy, collected: false, bob: Math.random() * Math.PI * 2 });
         }
-      } else if (roll < 0.62) {
+      } else if (roll < 0.64) {
         // Boost Pad
-        boostPads.push({ x, width: 110 });
+        boostPads.push({ x, width: 115 });
         coins.push({ x: x + 40, y: GROUND_Y - 36, collected: false, bob: 0 });
         coins.push({ x: x + 90, y: GROUND_Y - 36, collected: false, bob: 1 });
       } else {
-        // Obstacle (static or moving)
-        const types = ['cone', 'crate', 'barrier', 'roller', 'bouncer'];
+        // Simple beginner obstacles (traffic cones & wooden boxes)
+        const types = ['cone', 'crate'];
         const type = types[Math.floor(Math.random() * types.length)];
         const dims = {
           cone: { width: 34, height: 42 },
@@ -253,9 +253,9 @@
     });
 
     const aiConfigs = [
-      { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 605, accel: 470 },
-      { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 625, accel: 495 },
-      { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 590, accel: 460 },
+      { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 545, accel: 430 },
+      { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 565, accel: 450 },
+      { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 530, accel: 420 },
     ];
 
     racers = [player, ...aiConfigs.map((cfg) => createRacer({ ...cfg, isPlayer: false }))];
@@ -763,6 +763,28 @@
     // Particles & Floating Text
     drawParticles();
     drawFloatingTexts();
+
+    // Short beginner instructions in Level 1
+    if (gameState === 'racing' && raceTime < 8.5) {
+      const tip =
+        raceTime < 4.2
+          ? 'LEVEL 1: Use → / ← to push & keep your BALANCE!'
+          : 'Press ↑ or SPACE to OLLIE over cones & boxes!';
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(WIDTH / 2 - 250, 96, 500, 38, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd32a';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tip, WIDTH / 2, 115);
+      ctx.restore();
+    }
 
     // Countdown overlay on canvas
     if (gameState === 'countdown') {
