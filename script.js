@@ -191,17 +191,23 @@
         coins.push({ x: x + 40, y: GROUND_Y - 36, collected: false, bob: 0 });
         coins.push({ x: x + 90, y: GROUND_Y - 36, collected: false, bob: 1 });
       } else {
-        // Obstacle (cone or crate)
-        const type = Math.random() < 0.55 ? 'cone' : 'crate';
+        // Obstacle (cone, wooden crate, or road barrier)
+        const types = ['cone', 'crate', 'barrier'];
+        const type = types[Math.floor(Math.random() * types.length)];
+        const dims = {
+          cone: { width: 34, height: 42 },
+          crate: { width: 46, height: 44 },
+          barrier: { width: 58, height: 46 },
+        }[type];
         obstacles.push({
           x,
           type,
-          width: type === 'cone' ? 32 : 44,
-          height: type === 'cone' ? 42 : 44,
+          width: dims.width,
+          height: dims.height,
           hit: false,
         });
         // Coin above obstacle to reward jumping
-        coins.push({ x: x + 16, y: GROUND_Y - 105, collected: false, bob: Math.random() * 3 });
+        coins.push({ x: x + dims.width / 2, y: GROUND_Y - 108, collected: false, bob: Math.random() * 3 });
       }
     }
   }
@@ -900,27 +906,72 @@
     const sx = obs.x - cameraX;
     if (sx + obs.width < -50 || sx > WIDTH + 50) return;
 
+    // Ground shadow for clear depth & recognition
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(sx + obs.width / 2, GROUND_Y + 3, obs.width * 0.55, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     if (obs.type === 'cone') {
+      // Base
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(sx - 3, GROUND_Y - 6, obs.width + 6, 7, 3);
+      ctx.fill();
+
+      // Orange Cone
       ctx.fillStyle = '#ff6348';
       ctx.beginPath();
-      ctx.moveTo(sx, GROUND_Y);
-      ctx.lineTo(sx + obs.width / 2, GROUND_Y - obs.height);
-      ctx.lineTo(sx + obs.width, GROUND_Y);
+      ctx.moveTo(sx + 2, GROUND_Y - 5);
+      ctx.lineTo(sx + obs.width / 2 - 4, GROUND_Y - obs.height);
+      ctx.lineTo(sx + obs.width / 2 + 4, GROUND_Y - obs.height);
+      ctx.lineTo(sx + obs.width - 2, GROUND_Y - 5);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // White stripe
+      // White reflective stripe
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(sx + 8, GROUND_Y - 20, obs.width - 16, 7);
-    } else {
+      ctx.fillRect(sx + 9, GROUND_Y - 24, obs.width - 18, 8);
+    } else if (obs.type === 'crate') {
+      // Wooden Box
       ctx.fillStyle = '#e58e26';
       ctx.fillRect(sx, GROUND_Y - obs.height, obs.width, obs.height);
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 3;
       ctx.strokeRect(sx, GROUND_Y - obs.height, obs.width, obs.height);
+
+      // Inner plank & diagonal brace
+      ctx.fillStyle = '#f6b93b';
+      ctx.fillRect(sx + 5, GROUND_Y - obs.height + 5, obs.width - 10, obs.height - 10);
+      ctx.strokeStyle = '#b71540';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx + 6, GROUND_Y - obs.height + 6);
+      ctx.lineTo(sx + obs.width - 6, GROUND_Y - 6);
+      ctx.stroke();
+    } else {
+      // Road Barrier
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(sx + 6, GROUND_Y - 18, 6, 18);
+      ctx.fillRect(sx + obs.width - 12, GROUND_Y - 18, 6, 18);
+
+      // Striped top board
+      ctx.fillStyle = '#ffd32a';
+      ctx.beginPath();
+      ctx.roundRect(sx, GROUND_Y - obs.height, obs.width, 24, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Red warning stripes
+      ctx.fillStyle = '#ff4757';
+      ctx.fillRect(sx + 8, GROUND_Y - obs.height + 3, 10, 18);
+      ctx.fillRect(sx + 26, GROUND_Y - obs.height + 3, 10, 18);
+      ctx.fillRect(sx + 44, GROUND_Y - obs.height + 3, 8, 18);
     }
   }
 
