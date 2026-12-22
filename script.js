@@ -626,20 +626,40 @@
   }
 
   function drawParallaxCity() {
-    const parallax = cameraX * 0.2;
-    ctx.fillStyle = '#7ed6df';
-    for (let i = -1; i < 10; i++) {
-      const bx = i * 180 - (parallax % 180);
-      const bh = 90 + ((i * 53) % 70);
-      ctx.fillRect(bx, GROUND_Y - 120 - bh, 120, bh + 120);
+    const cityParallax = cameraX * 0.15;
+    const bColors = ['#a29bfe', '#74b9ff', '#81ecec', '#fab1a0', '#ffeaa7'];
+    const step = 150;
+    const startIdx = Math.floor(cityParallax / step) - 1;
+
+    for (let i = startIdx; i < startIdx + 10; i++) {
+      const bx = i * step - cityParallax;
+      const seed = Math.abs(i * 37 + 13);
+      const bh = 95 + (seed % 95);
+      const bw = 105 + (seed % 30);
+      const by = GROUND_Y - 110 - bh;
+
+      ctx.fillStyle = bColors[seed % bColors.length];
+      ctx.fillRect(bx, by, bw, bh + 110);
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh + 110);
+
+      // Cartoon windows
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      for (let wy = by + 16; wy < GROUND_Y - 125; wy += 24) {
+        for (let wx = bx + 14; wx < bx + bw - 20; wx += 22) {
+          ctx.fillRect(wx, wy, 12, 14);
+        }
+      }
     }
 
-    // Distant green hills
+    // Distant rolling green hills (0.32x parallax)
+    const hillParallax = cameraX * 0.32;
     ctx.fillStyle = '#7bed9f';
     ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y - 40);
-    for (let x = 0; x <= WIDTH; x += 60) {
-      const y = GROUND_Y - 75 - Math.sin((x + parallax * 1.4) * 0.008) * 28;
+    ctx.moveTo(0, GROUND_Y - 30);
+    for (let x = 0; x <= WIDTH; x += 50) {
+      const y = GROUND_Y - 82 - Math.sin((x + hillParallax) * 0.007) * 28;
       ctx.lineTo(x, y);
     }
     ctx.lineTo(WIDTH, GROUND_Y);
@@ -650,33 +670,54 @@
 
   function drawSkateparkBackground() {
     const parallax = cameraX * 0.6;
-    // Skatepark fence & colourful banners
-    const step = 320;
+    const step = 340;
     const startIdx = Math.floor(parallax / step) - 1;
+
     for (let i = startIdx; i < startIdx + 6; i++) {
       const x = i * step - parallax;
-      // Fence posts
+
+      // Background Skatepark Quarter-Pipe / Ramp
+      if (Math.abs(i) % 2 === 1) {
+        ctx.fillStyle = '#ff9f43';
+        ctx.beginPath();
+        ctx.moveTo(x + 190, GROUND_Y - 30);
+        ctx.quadraticCurveTo(x + 245, GROUND_Y - 30, x + 265, GROUND_Y - 98);
+        ctx.lineTo(x + 285, GROUND_Y - 98);
+        ctx.lineTo(x + 285, GROUND_Y - 30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Fence posts & rails
       ctx.fillStyle = '#576574';
-      ctx.fillRect(x, GROUND_Y - 95, 10, 95);
-      // Banner
+      ctx.fillRect(x, GROUND_Y - 96, 10, 66);
+      ctx.fillRect(x + 170, GROUND_Y - 96, 10, 66);
+      ctx.fillStyle = '#8395a7';
+      ctx.fillRect(x + 10, GROUND_Y - 88, 160, 5);
+      ctx.fillRect(x + 10, GROUND_Y - 46, 160, 5);
+
+      // Colourful Skatepark Banner
       const colors = ['#ff6b81', '#ffa502', '#1e90ff', '#2ed573'];
       ctx.fillStyle = colors[Math.abs(i) % colors.length];
-      ctx.fillRect(x + 10, GROUND_Y - 82, 160, 42);
+      ctx.fillRect(x + 12, GROUND_Y - 82, 156, 36);
       ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x + 10, GROUND_Y - 82, 160, 42);
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x + 12, GROUND_Y - 82, 156, 36);
 
-      // Palm tree every other block
+      // Decorative Trees (Palm & Round Cartoon Trees)
       if (i % 2 === 0) {
-        const tx = x + 230;
+        const tx = x + 235;
         ctx.fillStyle = '#cc8e35';
-        ctx.fillRect(tx, GROUND_Y - 130, 14, 130);
+        ctx.fillRect(tx, GROUND_Y - 138, 14, 108);
         ctx.fillStyle = '#2ed573';
         for (let a = 0; a < 5; a++) {
           ctx.beginPath();
           ctx.ellipse(
             tx + 7 + Math.cos(a * 1.2) * 26,
-            GROUND_Y - 132 + Math.sin(a * 1.2) * 12,
+            GROUND_Y - 140 + Math.sin(a * 1.2) * 12,
             28,
             10,
             a * 0.6,
@@ -685,27 +726,46 @@
           );
           ctx.fill();
         }
+      } else {
+        const bx = x + 305;
+        ctx.fillStyle = '#10ac84';
+        ctx.beginPath();
+        ctx.arc(bx, GROUND_Y - 42, 18, 0, Math.PI * 2);
+        ctx.arc(bx + 18, GROUND_Y - 38, 14, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }
 
   function drawTrack() {
-    // Curb
+    // Sidewalk / Curb
     ctx.fillStyle = '#ff9f1a';
     ctx.fillRect(0, GROUND_Y - 30, WIDTH, 14);
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, GROUND_Y - 30, WIDTH, 3);
 
-    // Asphalt
+    // Asphalt Road
     ctx.fillStyle = '#3d3d3d';
     ctx.fillRect(0, GROUND_Y - 16, WIDTH, HEIGHT - (GROUND_Y - 16));
 
-    // Dashed lane lines
+    // Dashed lane lines (1.0x parallax)
     ctx.fillStyle = '#feca57';
     const dashStep = 90;
     const offset = cameraX % dashStep;
     for (let x = -offset; x < WIDTH; x += dashStep) {
       ctx.fillRect(x, GROUND_Y + 26, 48, 6);
+    }
+
+    // Foreground decorative streetlamp posts & hydrants
+    const propStep = 520;
+    const propStart = Math.floor(cameraX / propStep) - 1;
+    for (let i = propStart; i < propStart + 4; i++) {
+      const px = i * propStep - cameraX;
+      // Red Fire Hydrant on sidewalk
+      ctx.fillStyle = '#ff4757';
+      ctx.fillRect(px + 40, GROUND_Y - 52, 12, 22);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(px + 38, GROUND_Y - 54, 16, 4);
     }
 
     // Grass strip at bottom
