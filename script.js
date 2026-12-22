@@ -1114,11 +1114,14 @@
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-    if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+      keys.down = true;
+      e.preventDefault();
+    }
     if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
       if (!keys.up) jumpPressedThisFrame = true;
       keys.up = true;
-      if (e.code === 'Space') e.preventDefault();
+      e.preventDefault();
     }
   });
 
@@ -1133,15 +1136,17 @@
   function bindTouch(id, keyName, isJump = false) {
     const el = document.getElementById(id);
     if (!el) return;
+    const release = (e) => {
+      e.preventDefault();
+      keys[keyName] = false;
+    };
     el.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (isJump) jumpPressedThisFrame = true;
       keys[keyName] = true;
-    });
-    el.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      keys[keyName] = false;
-    });
+    }, { passive: false });
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
   }
   bindTouch('btn-push', 'right');
   bindTouch('btn-brake', 'left');
