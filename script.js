@@ -17,6 +17,9 @@
 
   const startScreen = document.getElementById('start-screen');
   const finishScreen = document.getElementById('finish-screen');
+  const fallScreen = document.getElementById('fall-screen');
+  const fallMessage = document.getElementById('fall-message');
+  const fallRestartBtn = document.getElementById('fall-restart-btn');
   const startBtn = document.getElementById('start-btn');
   const restartBtn = document.getElementById('restart-btn');
   const colorBtns = document.querySelectorAll('.color-btn');
@@ -157,6 +160,7 @@
       balanceDriftDir: 1,
       animTilt: 0,
       landingSquash: 0,
+      fallTimer: 0,
       wheelAngle: 0,
       finished: false,
       finishTime: 0,
@@ -234,6 +238,7 @@
     hudEl.classList.remove('hidden');
     startScreen.classList.add('hidden');
     finishScreen.classList.add('hidden');
+    if (fallScreen) fallScreen.classList.add('hidden');
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
       touchControls.classList.remove('hidden');
     }
@@ -303,6 +308,20 @@
         gameState = 'racing';
         sfx.beep(true);
         spawnFloatingText(player.x + 40, player.y - 90, 'GO!', '#2ed573');
+      }
+      return;
+    }
+
+    if (gameState === 'fallen') {
+      player.fallTimer += dt;
+      // Update particles during fall
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 400 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
       }
       return;
     }
@@ -395,12 +414,8 @@
 
       // Wipeout if balance hits extreme edge
       if (Math.abs(r.balance) >= 100) {
-        r.balance = 0;
-        r.stumbleTimer = 0.9;
-        r.vx *= 0.5;
-        sfx.hit();
-        spawnParticles(r.x, groundLevel - 10, '#ff4757', 10, 160);
-        spawnFloatingText(r.x, r.y - 75, 'LOST BALANCE!', '#ff4757');
+        triggerPlayerFall('You lost your balance! Keep steady with Left/Right controls.');
+        return;
       }
     }
 
@@ -508,12 +523,13 @@
     for (const obs of obstacles) {
       if (!obs.hit && Math.abs(r.x - obs.x) < obs.width * 0.7 && r.y > groundLevel - obs.height + 8) {
         obs.hit = true;
-        r.stumbleTimer = 0.8;
-        r.vx *= 0.45;
-        spawnParticles(obs.x, groundLevel - 15, '#ff6b6b', 10, 170);
         if (r.isPlayer) {
-          sfx.hit();
-          spawnFloatingText(r.x, r.y - 70, 'BONK!', '#ff4757');
+          triggerPlayerFall('You hit an obstacle! Time your ollie to jump over it.');
+          return;
+        } else {
+          r.stumbleTimer = 0.8;
+          r.vx *= 0.45;
+          spawnParticles(obs.x, groundLevel - 15, '#ff6b6b', 10, 170);
         }
       }
     }
@@ -587,6 +603,16 @@
         r._markerEl.style.left = `${rp}%`;
       }
     });
+  }
+
+  function triggerPlayerFall(message) {
+    gameState = 'fallen';
+    player.fallTimer = 0;
+    player.vx = 0;
+    sfx.hit();
+    spawnParticles(player.x, player.y - 10, '#ff4757', 14, 190);
+    if (fallMessage) fallMessage.textContent = message;
+    if (fallScreen) fallScreen.classList.remove('hidden');
   }
 
   function finishRace() {
@@ -942,8 +968,13 @@
       ? Math.sin(r.wheelAngle * 0.9) * (losingBalance ? 3.2 : 1.8) * speedRatio
       : 0;
 
-    // Rotate for kickflip trick or smooth skating/jumping/falling tilt
-    if (r.doingTrick) {
+    // Rotate for fall, kickflip trick, or smooth skating/jumping/falling tilt
+    if (r.isPlayer && gameState === 'fallen') {
+      const fallAngle = Math.min(Math.PI * 0.48, r.fallTimer * 4.5);
+      ctx.translate(0, 6);
+      ctx.rotate(fallAngle);
+      ctx.translate(0, -6);
+    } else if (r.doingTrick) {
       ctx.translate(0, -24);
       ctx.rotate(r.trickAngle);
       ctx.translate(0, 24);
@@ -1265,6 +1296,13 @@
     ensureAudio();
     resetGame();
   });
+
+  if (fallRestartBtn) {
+    fallRestartBtn.addEventListener('click', () => {
+      ensureAudio();
+      resetGame();
+    });
+  }
 
   // Initialize background preview on menu
   initClouds();
