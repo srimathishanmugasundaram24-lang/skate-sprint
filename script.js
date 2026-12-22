@@ -13,6 +13,7 @@
   const progressFill = document.getElementById('progress-fill');
   const progressMarkers = document.getElementById('progress-racer-markers');
   const balanceNeedle = document.getElementById('balance-needle');
+  const powerupHud = document.getElementById('powerup-hud');
   const muteBtn = document.getElementById('mute-btn');
 
   const startScreen = document.getElementById('start-screen');
@@ -118,6 +119,7 @@
   let ramps = [];
   let boostPads = [];
   let coins = [];
+  let powerUps = [];
   let particles = [];
   let floatingTexts = [];
   let clouds = [];
@@ -155,6 +157,8 @@
       coins: 0,
       topSpeed: 0,
       boostTimer: 0,
+      shieldTimer: 0,
+      magnetTimer: 0,
       stumbleTimer: 0,
       balance: 0,
       balanceDriftDir: 1,
@@ -173,9 +177,22 @@
     ramps = [];
     boostPads = [];
     coins = [];
+    powerUps = [];
 
-    // Generate ramps, boost pads, obstacles, and coin arcs along the race
+    // Generate ramps, boost pads, obstacles, power-ups, and coin arcs along the race
     for (let x = 750; x < RACE_DISTANCE - 500; x += 380 + Math.random() * 260) {
+      // Occasional power-up spawn
+      if (Math.random() < 0.24) {
+        const pTypes = ['boost', 'shield', 'magnet'];
+        const pType = pTypes[Math.floor(Math.random() * pTypes.length)];
+        powerUps.push({
+          x: x - 140,
+          y: GROUND_Y - 52,
+          type: pType,
+          collected: false,
+          bob: Math.random() * Math.PI * 2,
+        });
+      }
       const roll = Math.random();
       if (roll < 0.34) {
         // Ramp + Coin Arc
@@ -384,6 +401,8 @@
     const groundLevel = GROUND_Y + r.laneOffset;
 
     if (r.boostTimer > 0) r.boostTimer -= dt;
+    if (r.shieldTimer > 0) r.shieldTimer -= dt;
+    if (r.magnetTimer > 0) r.magnetTimer -= dt;
     if (r.stumbleTimer > 0) r.stumbleTimer -= dt;
     if (r.aiJumpCooldown > 0) r.aiJumpCooldown -= dt;
 
@@ -417,27 +436,32 @@
 
     // Balance & Stability System (Player)
     if (r.isPlayer && r.stumbleTimer <= 0) {
-      const speedFactor = 0.6 + (r.vx / r.baseMaxSpeed) * 0.7;
-      // Subtle natural wobble that shifts direction periodically
-      if (Math.random() < 0.015) {
-        r.balanceDriftDir *= -1;
-      }
-      const drift = (Math.sin(raceTime * 2.4) * 24 + r.balanceDriftDir * 16) * speedFactor;
-      r.balance += drift * dt;
+      if (r.shieldTimer > 0) {
+        // Balance Protection keeps skater steady near center
+        r.balance *= Math.max(0, 1 - 6 * dt);
+      } else {
+        const speedFactor = 0.6 + (r.vx / r.baseMaxSpeed) * 0.7;
+        // Subtle natural wobble that shifts direction periodically
+        if (Math.random() < 0.015) {
+          r.balanceDriftDir *= -1;
+        }
+        const drift = (Math.sin(raceTime * 2.4) * 24 + r.balanceDriftDir * 16) * speedFactor;
+        r.balance += drift * dt;
 
-      // Player corrects balance with Left / Right controls
-      if (keys.left) r.balance -= 115 * dt;
-      if (keys.right) r.balance += 115 * dt;
+        // Player corrects balance with Left / Right controls
+        if (keys.left) r.balance -= 115 * dt;
+        if (keys.right) r.balance += 115 * dt;
 
-      // Gentle centering assist when not actively drifting hard
-      if (!keys.left && !keys.right) {
-        r.balance *= Math.max(0, 1 - 0.55 * dt);
-      }
+        // Gentle centering assist when not actively drifting hard
+        if (!keys.left && !keys.right) {
+          r.balance *= Math.max(0, 1 - 0.55 * dt);
+        }
 
-      // Wipeout if balance hits extreme edge
-      if (Math.abs(r.balance) >= 100) {
-        triggerPlayerFall('You lost your balance! Keep steady with Left/Right controls.');
-        return;
+        // Wipeout if balance hits extreme edge
+        if (Math.abs(r.balance) >= 100) {
+          triggerPlayerFall('You lost your balance! Keep steady with Left/Right controls.');
+          return;
+        }
       }
     }
 
@@ -572,14 +596,41 @@
       }
     }
 
-    // Check Coins (Player collects)
+    // Check Coins & Power-Ups (Player collects)
     if (r.isPlayer) {
       for (const c of coins) {
-        if (!c.collected && Math.hypot(r.x - c.x, r.y - 32 - c.y) < 42) {
+        if (c.collected) continue;
+        const dist = Math.hypot(r.x - c.x, r.y - 32 - c.y);
+        if (r.magnetTimer > 0 && dist < 240) {
+          c.x += ((r.x - c.x) / Math.max(1, dist)) * 420 * dt;
+          c.y += ((r.y - 32 - c.y) / Math.max(1, dist)) * 420 * dt;
+        }
+        if (dist < 42) {
           c.collected = true;
           r.coins++;
           sfx.coin();
           spawnParticles(c.x, c.y, '#ffd32a', 7, 130);
+        }
+      }
+
+      for (const pu of powerUps) {
+        if (!pu.collected && Math.hypot(r.x - pu.x, r.y - 32 - pu.y) < 46) {
+          pu.collected = true;
+          sfx.boost();
+          if (pu.type === 'boost') {
+            r.boostTimer = 4.0;
+            r.vx = Math.min(r.baseMaxSpeed + 240, r.vx + 180);
+            spawnParticles(pu.x, pu.y, '#00d2d3', 14, 180);
+            spawnFloatingText(r.x, r.y - 80, '⚡ SPEED BOOST!', '#00d2d3');
+          } else if (pu.type === 'shield') {
+            r.shieldTimer = 5.0;
+            spawnParticles(pu.x, pu.y, '#2ed573', 14, 180);
+            spawnFloatingText(r.x, r.y - 80, '🛡️ BALANCE SHIELD!', '#2ed573');
+          } else if (pu.type === 'magnet') {
+            r.magnetTimer = 6.0;
+            spawnParticles(pu.x, pu.y, '#a55eea', 14, 180);
+            spawnFloatingText(r.x, r.y - 80, '🧲 COIN MAGNET!', '#a55eea');
+          }
         }
       }
     }
@@ -633,6 +684,14 @@
     if (balanceNeedle) {
       const balPct = 50 + (player.balance / 100) * 48;
       balanceNeedle.style.left = `${Math.max(2, Math.min(98, balPct))}%`;
+    }
+
+    if (powerupHud) {
+      const active = [];
+      if (player.boostTimer > 0) active.push(`⚡ ${player.boostTimer.toFixed(1)}s`);
+      if (player.shieldTimer > 0) active.push(`🛡️ ${player.shieldTimer.toFixed(1)}s`);
+      if (player.magnetTimer > 0) active.push(`🧲 ${player.magnetTimer.toFixed(1)}s`);
+      powerupHud.innerHTML = active.map((t) => `<div class="powerup-pill">${t}</div>`).join('');
     }
 
     racers.forEach((r) => {
@@ -695,6 +754,7 @@
     boostPads.forEach(drawBoostPad);
     obstacles.forEach(drawObstacle);
     coins.forEach(drawCoin);
+    powerUps.forEach(drawPowerUp);
 
     // Sort racers by laneOffset so closer ones draw on top
     const drawOrder = [...racers].sort((a, b) => a.laneOffset - b.laneOffset);
@@ -1068,6 +1128,29 @@
     ctx.fill();
   }
 
+  function drawPowerUp(pu) {
+    if (pu.collected) return;
+    const sx = pu.x - cameraX;
+    if (sx < -50 || sx > WIDTH + 50) return;
+
+    const bobY = pu.y + Math.sin(raceTime * 4 + pu.bob) * 6;
+    const colors = { boost: '#00d2d3', shield: '#2ed573', magnet: '#a55eea' };
+    const icons = { boost: '⚡', shield: '🛡️', magnet: '🧲' };
+
+    ctx.fillStyle = colors[pu.type];
+    ctx.beginPath();
+    ctx.arc(sx, bobY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.font = '18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(icons[pu.type], sx, bobY + 1);
+  }
+
   function drawRacer(r) {
     const sx = r.x - cameraX;
     const sy = r.y;
@@ -1091,6 +1174,36 @@
     const bob = r.onGround
       ? Math.sin(r.wheelAngle * 0.9) * (losingBalance ? 3.2 : 1.8) * speedRatio
       : 0;
+
+    // Active Power-Up Visual Auras on Skater
+    if (r.isPlayer) {
+      if (r.shieldTimer > 0) {
+        ctx.strokeStyle = 'rgba(46, 213, 115, 0.75)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, -35, 38, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (r.magnetTimer > 0) {
+        ctx.strokeStyle = 'rgba(165, 94, 234, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(0, -35, 44 + Math.sin(raceTime * 8) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (r.boostTimer > 0) {
+        ctx.strokeStyle = 'rgba(0, 210, 211, 0.8)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-24, -20);
+        ctx.lineTo(-42, -20);
+        ctx.moveTo(-22, -40);
+        ctx.lineTo(-38, -40);
+        ctx.stroke();
+      }
+    }
 
     // Rotate for fall, kickflip trick, or smooth skating/jumping/falling tilt
     if (r.isPlayer && gameState === 'fallen') {
