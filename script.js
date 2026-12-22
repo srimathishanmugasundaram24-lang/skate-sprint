@@ -23,6 +23,7 @@
   const fallRestartBtn = document.getElementById('fall-restart-btn');
   const startBtn = document.getElementById('start-btn');
   const startL2Btn = document.getElementById('start-l2-btn');
+  const startL3Btn = document.getElementById('start-l3-btn');
   const nextLevelBtn = document.getElementById('next-level-btn');
   const restartBtn = document.getElementById('restart-btn');
   const colorBtns = document.querySelectorAll('.color-btn');
@@ -182,7 +183,12 @@
     coins = [];
     powerUps = [];
 
-    const spacing = currentLevel === 1 ? 520 + Math.random() * 240 : 360 + Math.random() * 220;
+    const spacing =
+      currentLevel === 1
+        ? 520 + Math.random() * 240
+        : currentLevel === 2
+        ? 360 + Math.random() * 220
+        : 310 + Math.random() * 170;
     const startX = currentLevel === 1 ? 900 : 750;
 
     // Generate ramps, boost pads, obstacles, power-ups, and coin arcs
@@ -246,7 +252,7 @@
 
   function resetGame(level = currentLevel) {
     currentLevel = level;
-    RACE_DISTANCE = currentLevel === 1 ? 9000 : 13000;
+    RACE_DISTANCE = currentLevel === 1 ? 9000 : currentLevel === 2 ? 13000 : 16000;
     raceTime = 0;
     countdownTimer = 3.0;
     cameraX = 0;
@@ -259,8 +265,8 @@
       color: selectedColor,
       deckColor: selectedDeck,
       laneOffset: 8,
-      baseMaxSpeed: currentLevel === 1 ? 640 : 695,
-      accel: currentLevel === 1 ? 520 : 560,
+      baseMaxSpeed: currentLevel === 1 ? 640 : currentLevel === 2 ? 695 : 745,
+      accel: currentLevel === 1 ? 520 : currentLevel === 2 ? 560 : 610,
     });
 
     const aiConfigs =
@@ -270,10 +276,16 @@
             { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 565, accel: 450 },
             { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 530, accel: 420 },
           ]
-        : [
+        : currentLevel === 2
+        ? [
             { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 635, accel: 500 },
             { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 655, accel: 520 },
             { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 620, accel: 490 },
+          ]
+        : [
+            { name: 'Roxy', color: '#ff6b81', deckColor: '#70a1ff', laneOffset: -18, baseMaxSpeed: 690, accel: 550 },
+            { name: 'Kai', color: '#ffa502', deckColor: '#2ed573', laneOffset: -6, baseMaxSpeed: 710, accel: 570 },
+            { name: 'Zed', color: '#5352ed', deckColor: '#ff4757', laneOffset: 20, baseMaxSpeed: 680, accel: 540 },
           ];
 
     racers = [player, ...aiConfigs.map((cfg) => createRacer({ ...cfg, isPlayer: false }))];
@@ -755,7 +767,8 @@
 
     if (rank === 1) sfx.win();
     if (nextLevelBtn) {
-      if (currentLevel === 1) {
+      if (currentLevel < 3) {
+        nextLevelBtn.textContent = `NEXT LEVEL (LVL ${currentLevel + 1}) 🏁`;
         nextLevelBtn.classList.remove('hidden');
       } else {
         nextLevelBtn.classList.add('hidden');
@@ -819,7 +832,11 @@
 
   function drawSkyAndClouds() {
     const grad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    if (currentLevel === 2) {
+    if (currentLevel === 3) {
+      grad.addColorStop(0, '#0f0c29');
+      grad.addColorStop(0.55, '#302b63');
+      grad.addColorStop(1, '#24243e');
+    } else if (currentLevel === 2) {
       grad.addColorStop(0, '#ff6b81');
       grad.addColorStop(0.55, '#ffa502');
       grad.addColorStop(1, '#ffeaa7');
@@ -1589,10 +1606,17 @@
     });
   }
 
+  if (startL3Btn) {
+    startL3Btn.addEventListener('click', () => {
+      ensureAudio();
+      resetGame(3);
+    });
+  }
+
   if (nextLevelBtn) {
     nextLevelBtn.addEventListener('click', () => {
       ensureAudio();
-      resetGame(2);
+      resetGame(Math.min(3, currentLevel + 1));
     });
   }
 
