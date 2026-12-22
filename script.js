@@ -19,6 +19,10 @@
   const startBtn = document.getElementById('start-btn');
   const restartBtn = document.getElementById('restart-btn');
   const colorBtns = document.querySelectorAll('.color-btn');
+  const homeMuteBtn = document.getElementById('home-mute-btn');
+  const instructionsBtn = document.getElementById('instructions-btn');
+  const instructionsModal = document.getElementById('instructions-modal');
+  const closeInstructionsBtn = document.getElementById('close-instructions-btn');
 
   const finishMedal = document.getElementById('finish-medal');
   const finishTitle = document.getElementById('finish-title');
@@ -990,10 +994,27 @@
     });
   });
 
-  muteBtn.addEventListener('click', () => {
+  function toggleMute() {
     muted = !muted;
     muteBtn.textContent = muted ? '🔇' : '🔊';
-  });
+    if (homeMuteBtn) {
+      homeMuteBtn.textContent = muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+    }
+  }
+
+  muteBtn.addEventListener('click', toggleMute);
+  if (homeMuteBtn) {
+    homeMuteBtn.addEventListener('click', toggleMute);
+  }
+
+  if (instructionsBtn && instructionsModal && closeInstructionsBtn) {
+    instructionsBtn.addEventListener('click', () => {
+      instructionsModal.classList.remove('hidden');
+    });
+    closeInstructionsBtn.addEventListener('click', () => {
+      instructionsModal.classList.add('hidden');
+    });
+  }
 
   startBtn.addEventListener('click', () => {
     ensureAudio();

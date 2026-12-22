@@ -48,11 +48,37 @@
     <canvas id="gameCanvas" width="1100" height="600"></canvas>
 
     <!-- Start / Title Overlay -->
-    <div id="start-screen" class="overlay">
-      <div class="card">
+    <div id="start-screen" class="overlay home-overlay">
+      <div class="home-container">
+        <button id="home-mute-btn" class="home-sound-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊 Sound: ON</button>
+
         <div class="logo-badge">🛹 SKATEPARK CHAMPIONSHIP</div>
-        <h1 class="game-title">SKATE SPRINT</h1>
-        <p class="subtitle">Carve, ollie, and flip past rivals to claim 1st place!</p>
+        <h1 class="home-title">SKATE<br /><span>SPRINT</span></h1>
+        <p class="home-subtitle">Carve, ollie, and flip past rivals to claim 1st place!</p>
+
+        <!-- Cartoon Skateboard Illustration -->
+        <div class="skateboard-hero" aria-hidden="true">
+          <svg class="skate-svg" viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg">
+            <!-- Shadow -->
+            <ellipse cx="160" cy="98" rx="115" ry="9" fill="rgba(15, 23, 42, 0.28)" />
+            <!-- Trucks -->
+            <rect x="76" y="64" width="24" height="12" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="3" />
+            <rect x="220" y="64" width="24" height="12" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="3" />
+            <!-- Wheels -->
+            <circle cx="76" cy="80" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+            <circle cx="76" cy="80" r="6" fill="#ff4757" />
+            <circle cx="244" cy="80" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="4" />
+            <circle cx="244" cy="80" r="6" fill="#ff4757" />
+            <!-- Deck -->
+            <path d="M24 44 Q16 32 34 32 L286 32 Q304 32 296 44 L276 62 Q268 68 256 68 L64 68 Q52 68 44 62 Z" fill="#ffa502" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />
+            <!-- Deck Stripes -->
+            <path d="M90 34 L125 34 L105 66 L70 66 Z" fill="#ff4757" />
+            <path d="M135 34 L158 34 L138 66 L115 66 Z" fill="#2ed573" />
+            <path d="M168 34 L184 34 L164 66 L148 66 Z" fill="#1e90ff" />
+            <!-- Grip Tape Highlight -->
+            <line x1="56" y1="39" x2="264" y2="39" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
 
         <div class="customization">
           <span class="custom-label">Choose Your Skater:</span>
@@ -64,15 +90,26 @@
           </div>
         </div>
 
-        <div class="controls-grid">
-          <div class="control-item"><kbd>→</kbd> / <kbd>D</kbd> <span>Push &amp; Speed Up</span></div>
-          <div class="control-item"><kbd>←</kbd> / <kbd>A</kbd> <span>Brake</span></div>
-          <div class="control-item"><kbd>↑</kbd> / <kbd>Space</kbd> <span>Ollie (Jump)</span></div>
-          <div class="control-item"><kbd>Space</kbd> in air <span>Kickflip Boost!</span></div>
-          <div class="control-item"><kbd>↓</kbd> / <kbd>S</kbd> <span>Tuck (Aero Speed)</span></div>
+        <div class="home-actions">
+          <button id="start-btn" class="primary-btn play-btn">▶ PLAY NOW</button>
+          <button id="instructions-btn" class="secondary-btn">📖 INSTRUCTIONS</button>
         </div>
+      </div>
 
-        <button id="start-btn" class="primary-btn">START RACE! 🏁</button>
+      <!-- Instructions Modal -->
+      <div id="instructions-modal" class="modal hidden">
+        <div class="card modal-card">
+          <h2 class="modal-title">HOW TO PLAY 🛹</h2>
+          <div class="controls-grid">
+            <div class="control-item"><kbd>→</kbd> / <kbd>D</kbd> <span>Push &amp; Speed Up</span></div>
+            <div class="control-item"><kbd>←</kbd> / <kbd>A</kbd> <span>Brake</span></div>
+            <div class="control-item"><kbd>↑</kbd> / <kbd>Space</kbd> <span>Ollie (Jump)</span></div>
+            <div class="control-item"><kbd>Space</kbd> in air <span>Kickflip Boost!</span></div>
+            <div class="control-item"><kbd>↓</kbd> / <kbd>S</kbd> <span>Tuck (Aero Speed)</span></div>
+          </div>
+          <p class="modal-tip">Hit <strong>ramps</strong> &amp; <strong>turbo pads</strong>, collect <strong>coins</strong>, and jump over <strong>cones &amp; crates</strong> to beat your rivals!</p>
+          <button id="close-instructions-btn" class="primary-btn">GOT IT! 👍</button>
+        </div>
       </div>
     </div>
 
