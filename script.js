@@ -812,85 +812,188 @@
     ctx.save();
     ctx.translate(sx, sy);
 
-    // Shadow
+    // Grounded shadow directly beneath the racer's lane
     const groundY = GROUND_Y + r.laneOffset;
     const heightAbove = Math.max(0, groundY - sy);
     const shadowScale = Math.max(0.4, 1 - heightAbove / 220);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(0, groundY - sy + 6, 28 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, groundY - sy + 5, 30 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotate for trick
+    // Smooth skating bob & forward lean when moving
+    const speedRatio = Math.min(1, r.vx / r.baseMaxSpeed);
+    const bob = r.onGround ? Math.sin(r.wheelAngle * 0.9) * 1.8 * speedRatio : 0;
+    const lean = r.crouching ? 0.16 : speedRatio * 0.08;
+
+    // Rotate for kickflip trick
     if (r.doingTrick) {
       ctx.translate(0, -24);
       ctx.rotate(r.trickAngle);
       ctx.translate(0, 24);
+    } else {
+      ctx.rotate(lean);
     }
 
-    // Skateboard Deck
+    // --- Skateboard ---
+    // Trucks
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(-17, -11, 7, 5);
+    ctx.fillRect(10, -11, 7, 5);
+
+    // Deck with kicktails
     ctx.fillStyle = r.deckColor;
     ctx.beginPath();
-    ctx.roundRect(-26, -12, 52, 8, 4);
+    ctx.moveTo(-29, -15);
+    ctx.quadraticCurveTo(-24, -10, -18, -10);
+    ctx.lineTo(18, -10);
+    ctx.quadraticCurveTo(24, -10, 29, -15);
+    ctx.lineTo(26, -18);
+    ctx.quadraticCurveTo(21, -14, 17, -14);
+    ctx.lineTo(-17, -14);
+    ctx.quadraticCurveTo(-21, -14, -26, -18);
+    ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Wheels
-    [-15, 15].forEach((wx) => {
+    // Spinning Wheels
+    [-14, 14].forEach((wx) => {
+      ctx.save();
+      ctx.translate(wx, -4);
+      ctx.rotate(r.wheelAngle);
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(wx, -3, 5.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
       ctx.stroke();
+      // Wheel hub & spoke
+      ctx.fillStyle = r.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     });
 
-    // Skater Body
+    // --- Cute Cartoon Skater ---
     const crouchOffset = r.crouching ? 10 : 0;
+    const bodyY = bob + crouchOffset;
 
-    // Legs
+    // Sneakers
+    ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 2.2;
+    [-9, 8].forEach((fx) => {
+      ctx.beginPath();
+      ctx.roundRect(fx - 5, -18, 11, 6, 3);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Legs / Shorts
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-8, -12);
-    ctx.lineTo(-4, -28 + crouchOffset);
-    ctx.moveTo(8, -12);
-    ctx.lineTo(4, -28 + crouchOffset);
+    ctx.moveTo(-8, -18);
+    ctx.lineTo(-5, -31 + bodyY);
+    ctx.moveTo(8, -18);
+    ctx.lineTo(5, -31 + bodyY);
     ctx.stroke();
 
-    // Torso
+    // Flowing Scarf / Capelet (reacts to speed)
+    ctx.fillStyle = r.deckColor;
+    ctx.beginPath();
+    ctx.moveTo(-9, -48 + bodyY);
+    ctx.quadraticCurveTo(-24 - speedRatio * 10, -47 + bodyY + Math.sin(r.wheelAngle) * 3, -28 - speedRatio * 12, -39 + bodyY);
+    ctx.lineTo(-10, -41 + bodyY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Colourful Hoodie / Jacket
     ctx.fillStyle = r.color;
     ctx.beginPath();
-    ctx.roundRect(-11, -50 + crouchOffset, 22, 24, 7);
+    ctx.roundRect(-12, -52 + bodyY, 24, 23, 8);
     ctx.fill();
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Head
+    // Hoodie stripe
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-10, -41 + bodyY, 20, 4);
+
+    // Back & Front Arms
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(8, -46 + bodyY);
+    ctx.lineTo(17, -38 + bodyY);
+    ctx.stroke();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(17, -38 + bodyY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffda79';
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute Head
     ctx.fillStyle = '#ffda79';
     ctx.beginPath();
-    ctx.arc(2, -60 + crouchOffset, 12, 0, Math.PI * 2);
+    ctx.arc(2, -63 + bodyY, 13, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Helmet
+    // Rosy Cheek & Smile
+    ctx.fillStyle = '#ff7979';
+    ctx.beginPath();
+    ctx.arc(7, -59 + bodyY, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(8, -64 + bodyY, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(8.8, -64.8 + bodyY, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stylish Helmet with Visor & Stripe
     ctx.fillStyle = r.color;
     ctx.beginPath();
-    ctx.arc(2, -63 + crouchOffset, 12.5, Math.PI, 0);
+    ctx.arc(1, -66 + bodyY, 13.5, Math.PI * 0.95, Math.PI * 0.05);
+    ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Name tag for player
+    // Helmet Visor
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(8, -68 + bodyY, 9, 4, 2);
+    ctx.fill();
+
+    // Player Tag
     if (r.isPlayer) {
-      ctx.fillStyle = '#1e293b';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = '#ffd32a';
+      ctx.font = '900 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('YOU', 0, -82 + crouchOffset);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.strokeText('YOU', 0, -86 + bodyY);
+      ctx.fillText('YOU', 0, -86 + bodyY);
     }
 
     ctx.restore();
