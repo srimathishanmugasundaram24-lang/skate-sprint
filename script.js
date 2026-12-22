@@ -369,24 +369,25 @@
 
     r.crouching = crouch;
 
-    // Horizontal movement
+    // Horizontal movement: continuous rolling + smooth acceleration
+    const minCruiseSpeed = r.isPlayer ? 280 : 320;
     const maxSpd =
       r.baseMaxSpeed +
       (r.boostTimer > 0 ? 240 : 0) +
       (r.crouching ? 45 : 0) -
       (r.stumbleTimer > 0 ? 220 : 0);
 
+    let targetVx = minCruiseSpeed;
     if (push) {
-      r.vx += r.accel * dt;
+      targetVx = maxSpd;
     } else if (brake) {
-      r.vx -= r.accel * 1.4 * dt;
-    } else {
-      // Natural rolling friction
-      r.vx -= 140 * dt;
+      targetVx = 140;
     }
 
-    r.vx = Math.max(0, Math.min(maxSpd, r.vx));
-    r.x += r.vx * dt;
+    const accelRate = push ? 3.2 : brake ? 4.5 : 2.0;
+    r.vx += (targetVx - r.vx) * Math.min(1, accelRate * dt);
+    r.vx = Math.max(120, Math.min(maxSpd, r.vx));
+    r.x = Math.max(80, Math.min(RACE_DISTANCE + 160, r.x + r.vx * dt));
     r.wheelAngle += (r.vx * dt) / 10;
 
     if (r.isPlayer) {
@@ -413,7 +414,7 @@
     // Gravity & Vertical movement
     if (!r.onGround) {
       r.vy += GRAVITY * dt;
-      r.y += r.vy * dt;
+      r.y = Math.max(70, r.y + r.vy * dt);
 
       if (r.doingTrick) {
         r.trickAngle += dt * 13; // fast 360 flip
