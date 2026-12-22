@@ -156,6 +156,7 @@
       balance: 0,
       balanceDriftDir: 1,
       animTilt: 0,
+      landingSquash: 0,
       wheelAngle: 0,
       finished: false,
       finishTime: 0,
@@ -429,20 +430,18 @@
       if (kmh > r.topSpeed) r.topSpeed = kmh;
     }
 
-    // Jump & Mid-air Trick
-    if (jump) {
-      if (r.onGround) {
-        r.vy = -690;
-        r.onGround = false;
-        r.doingTrick = false;
-        r.trickAngle = 0;
-        if (r.isPlayer) sfx.jump();
-        spawnParticles(r.x, groundLevel, '#ffffff', 6, 110);
-      } else if (!r.doingTrick) {
-        r.doingTrick = true;
-        r.trickAngle = 0;
-        if (r.isPlayer) sfx.trick();
-      }
+    if (r.landingSquash > 0) {
+      r.landingSquash = Math.max(0, r.landingSquash - dt * 5.5);
+    }
+
+    // Jump (only when on the ground — prevents repeated mid-air jumping)
+    if (jump && r.onGround) {
+      r.vy = -700;
+      r.onGround = false;
+      r.doingTrick = false;
+      r.trickAngle = 0;
+      if (r.isPlayer) sfx.jump();
+      spawnParticles(r.x, groundLevel, '#ffffff', 7, 120);
     }
 
     // Gravity & Vertical movement
@@ -458,6 +457,8 @@
         r.y = groundLevel;
         r.vy = 0;
         r.onGround = true;
+        r.landingSquash = 1.0;
+        spawnParticles(r.x, groundLevel, '#e2e8f0', 5, 90);
 
         if (r.doingTrick) {
           r.doingTrick = false;
@@ -948,6 +949,14 @@
       ctx.translate(0, 24);
     } else {
       ctx.rotate(r.animTilt + wobble);
+    }
+
+    // Takeoff stretch, airborne tuck, and landing squash
+    if (!r.onGround && r.vy < -320) {
+      ctx.scale(0.94, 1.07); // takeoff pop stretch
+    } else if (r.landingSquash > 0) {
+      const sq = r.landingSquash * 0.14;
+      ctx.scale(1 + sq, 1 - sq); // landing compression
     }
 
     // --- Skateboard ---
