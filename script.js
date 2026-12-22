@@ -8,6 +8,7 @@
   const hudEl = document.getElementById('hud');
   const hudPos = document.getElementById('hud-position');
   const hudTime = document.getElementById('hud-time');
+  const hudScore = document.getElementById('hud-score');
   const hudCoins = document.getElementById('hud-coins');
   const hudSpeed = document.getElementById('hud-speed');
   const progressFill = document.getElementById('progress-fill');
@@ -162,6 +163,8 @@
       doingTrick: false,
       tricksLanded: 0,
       coins: 0,
+      bonusScore: 0,
+      combo: 0,
       topSpeed: 0,
       boostTimer: 0,
       shieldTimer: 0,
@@ -557,6 +560,16 @@
         r.landingSquash = 1.0;
         spawnParticles(r.x, groundLevel, '#e2e8f0', 5, 90);
 
+        if (r.isPlayer) {
+          r.combo++;
+          const mult = 1 + Math.min(4, Math.floor(r.combo / 3));
+          const jumpPts = 50 * mult;
+          r.bonusScore += jumpPts;
+          if (mult > 1) {
+            spawnFloatingText(r.x, r.y - 65, `+${jumpPts} (${mult}x COMBO!)`, '#2ed573');
+          }
+        }
+
         if (r.doingTrick) {
           r.doingTrick = false;
           r.trickAngle = 0;
@@ -644,6 +657,9 @@
         if (dist < 42) {
           c.collected = true;
           r.coins++;
+          r.combo++;
+          const mult = 1 + Math.min(4, Math.floor(r.combo / 3));
+          r.bonusScore += 25 * mult;
           sfx.coin();
           spawnParticles(c.x, c.y, '#ffd32a', 7, 130);
         }
@@ -711,6 +727,10 @@
 
     hudPos.textContent = getOrdinal(rank);
     hudTime.textContent = formatTime(raceTime);
+    if (hudScore) {
+      const distPts = Math.max(0, Math.floor((player.x - 120) / 10));
+      hudScore.textContent = distPts + player.bonusScore;
+    }
     hudCoins.textContent = player.coins;
     hudSpeed.textContent = Math.round((player.vx / 640) * 48);
 
@@ -768,7 +788,7 @@
 
     const distanceMeters = Math.round(RACE_DISTANCE / 10);
     const rankBonus = [500, 300, 150, 50][rank - 1] || 50;
-    const totalScore = distanceMeters + player.coins * 25 + player.tricksLanded * 75 + rankBonus;
+    const totalScore = distanceMeters + player.bonusScore + rankBonus;
 
     statDistance.textContent = `${distanceMeters} m`;
     statCoins.textContent = player.coins;
