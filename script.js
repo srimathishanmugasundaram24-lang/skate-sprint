@@ -1194,7 +1194,7 @@
       ctx.moveTo(sx + 6, GROUND_Y - obs.height + 6);
       ctx.lineTo(sx + obs.width - 6, GROUND_Y - 6);
       ctx.stroke();
-    } else {
+    } else if (obs.type === 'barrier') {
       // Road Barrier
       ctx.fillStyle = '#475569';
       ctx.fillRect(sx + 6, GROUND_Y - 18, 6, 18);
