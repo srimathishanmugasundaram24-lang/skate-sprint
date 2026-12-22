@@ -69,6 +69,10 @@ canvas#gameCanvas {
   background: linear-gradient(135deg, #ff9f1a, #ff5e57);
 }
 
+.level-badge {
+  background: linear-gradient(135deg, #5352ed, #1e90ff);
+}
+
 .hud-badge .label {
   font-size: 0.72rem;
   font-weight: 800;

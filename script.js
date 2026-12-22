@@ -6,11 +6,11 @@
 
   // UI Elements
   const hudEl = document.getElementById('hud');
+  const hudLevel = document.getElementById('hud-level');
   const hudPos = document.getElementById('hud-position');
-  const hudTime = document.getElementById('hud-time');
+  const hudDistance = document.getElementById('hud-distance');
   const hudScore = document.getElementById('hud-score');
   const hudCoins = document.getElementById('hud-coins');
-  const hudSpeed = document.getElementById('hud-speed');
   const progressFill = document.getElementById('progress-fill');
   const progressMarkers = document.getElementById('progress-racer-markers');
   const balanceNeedle = document.getElementById('balance-needle');
@@ -725,14 +725,14 @@
     const sorted = [...racers].sort((a, b) => b.x - a.x);
     const rank = sorted.indexOf(player) + 1;
 
+    if (hudLevel) hudLevel.textContent = currentLevel;
     hudPos.textContent = getOrdinal(rank);
-    hudTime.textContent = formatTime(raceTime);
+    const distMeters = Math.max(0, Math.floor((player.x - 120) / 10));
+    if (hudDistance) hudDistance.textContent = distMeters;
     if (hudScore) {
-      const distPts = Math.max(0, Math.floor((player.x - 120) / 10));
-      hudScore.textContent = distPts + player.bonusScore;
+      hudScore.textContent = distMeters + player.bonusScore;
     }
     hudCoins.textContent = player.coins;
-    hudSpeed.textContent = Math.round((player.vx / 640) * 48);
 
     const pct = Math.min(100, (player.x / RACE_DISTANCE) * 100);
     progressFill.style.width = `${pct}%`;

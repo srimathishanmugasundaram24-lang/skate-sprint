@@ -11,14 +11,19 @@
     <!-- Top HUD -->
     <header id="hud" class="hidden">
       <div class="hud-group">
+        <div class="hud-badge level-badge">
+          <span class="label">LVL</span>
+          <span id="hud-level" class="value">1</span>
+        </div>
         <div class="hud-badge position-badge">
           <span class="label">POS</span>
           <span id="hud-position" class="value">1st</span>
           <span class="sub">/ 4</span>
         </div>
         <div class="hud-badge">
-          <span class="label">TIME</span>
-          <span id="hud-time" class="value">00:00.0</span>
+          <span class="label">📏 DIST</span>
+          <span id="hud-distance" class="value">0</span>
+          <span class="sub">m</span>
         </div>
       </div>
 
@@ -39,17 +44,12 @@
 
       <div class="hud-group">
         <div class="hud-badge">
-          <span class="label">SCORE</span>
+          <span class="label">🏆 SCORE</span>
           <span id="hud-score" class="value">0</span>
         </div>
         <div class="hud-badge">
-          <span class="label">COINS</span>
+          <span class="label">🪙 COINS</span>
           <span id="hud-coins" class="value">0</span>
-        </div>
-        <div class="hud-badge">
-          <span class="label">SPEED</span>
-          <span id="hud-speed" class="value">0</span>
-          <span class="sub">km/h</span>
         </div>
         <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
       </div>
