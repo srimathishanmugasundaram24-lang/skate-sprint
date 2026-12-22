@@ -35,10 +35,10 @@
   const finishMedal = document.getElementById('finish-medal');
   const finishTitle = document.getElementById('finish-title');
   const finishSubtitle = document.getElementById('finish-subtitle');
-  const statTime = document.getElementById('stat-time');
+  const statDistance = document.getElementById('stat-distance');
   const statCoins = document.getElementById('stat-coins');
   const statTricks = document.getElementById('stat-tricks');
-  const statTopSpeed = document.getElementById('stat-top-speed');
+  const statScore = document.getElementById('stat-score');
 
   const touchControls = document.getElementById('touch-controls');
 
@@ -48,7 +48,10 @@
   const GROUND_Y = 468;
   const GRAVITY = 1950;
   let currentLevel = 1;
-  let RACE_DISTANCE = 9000; // 9000 for Level 1, 13000 for Level 2
+  let RACE_DISTANCE = 9000; // 9000 for Level 1, 13000 for Level 2, 16000 for Level 3
+  const completedLevels = new Set(
+    JSON.parse(sessionStorage.getItem('skateSprintCompleted') || '[]')
+  );
 
   // Game State
   let gameState = 'menu'; // 'menu' | 'countdown' | 'racing' | 'finished'
@@ -763,10 +766,22 @@
     finishTitle.textContent = titles[rank - 1];
     finishSubtitle.textContent = subs[rank - 1];
 
-    statTime.textContent = formatTime(player.finishTime);
+    const distanceMeters = Math.round(RACE_DISTANCE / 10);
+    const rankBonus = [500, 300, 150, 50][rank - 1] || 50;
+    const totalScore = distanceMeters + player.coins * 25 + player.tricksLanded * 75 + rankBonus;
+
+    statDistance.textContent = `${distanceMeters} m`;
     statCoins.textContent = player.coins;
     statTricks.textContent = player.tricksLanded;
-    statTopSpeed.textContent = `${player.topSpeed} km/h`;
+    statScore.textContent = totalScore;
+
+    // Save completed level progress for this session
+    completedLevels.add(currentLevel);
+    sessionStorage.setItem('skateSprintCompleted', JSON.stringify([...completedLevels]));
+
+    // Celebration confetti burst
+    const confettiColors = ['#ffd32a', '#ff4757', '#2ed573', '#1e90ff', '#a55eea'];
+    confettiColors.forEach((c) => spawnParticles(player.x, player.y - 60, c, 8, 240));
 
     if (rank === 1) sfx.win();
     if (nextLevelBtn) {
